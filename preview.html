@@ -427,6 +427,25 @@ hidden,[hidden]{display:none !important}
 .tk-addb{display:inline-flex;align-items:center;justify-content:center;width:100%;height:24px;border:1px dashed var(--line);border-radius:6px;background:none;color:var(--muted);cursor:pointer;opacity:.45;padding:0}
 .tk-addb:hover{opacity:1;border-color:var(--blue);color:var(--blue)}
 .tk-cellin{width:100%}
+.tk-calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tk-calh b{font-size:14px}
+.tk-calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.tk-calw{font-size:11px;color:var(--muted);padding:2px 0}
+.tk-cald{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0 4px;border-radius:6px;cursor:pointer;border:none;background:none;font-family:inherit;color:var(--ink)}
+.tk-cald .d{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;line-height:1;font-weight:500}
+.tk-cald.out .d{color:#B8C0CE}
+.tk-cald.wk{background:#EEF2F9}
+.tk-cald:hover{background:#E3E9F4}
+.tk-cald.today .d{background:var(--ink);color:#fff;font-weight:700}
+.tk-dots{display:flex;gap:2px;height:5px}
+.tk-dots i,.tk-leg i,.tk-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#9AA6BA}
+.k-shelf{background:var(--ink)!important}.k-order{background:var(--orange)!important}.k-ship{background:var(--blue)!important}.k-cut{background:var(--danger)!important}
+.tk-mk.k-shelf{background:var(--ink)!important;color:#fff}.tk-mk.k-order{background:var(--orange-light)!important}.tk-mk.k-ship{background:var(--blue-light)!important}.tk-mk.k-cut{background:#FBE9E7!important}.tk-mk.k-arrive,.tk-mk.k-open{background:var(--blue-light)!important}
+.tk-leg{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+.tk-leg i{margin-right:4px;vertical-align:2px}
+.tk-dot{margin-right:6px;vertical-align:2px}
+.tk-upt{word-break:keep-all}
+.tk-up{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:12.5px}
 .tk-g{font-weight:700;font-size:13px;margin:10px 0 4px}
 .tk-kp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px;margin-bottom:6px}
 .tk-kp .v{font-weight:700}
@@ -3905,12 +3924,7 @@ function tkHead(){
   return h+'</div>';
 }
 function tkRenderLeft(list,done){
-  var today=tkToday(),h='<div class="tk-cds">';
-  tkEvents().filter(function(e){return e.date>=today&&(e.kind==='shelf'||e.kind==='order'||e.kind==='cut');}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,4).forEach(function(e){
-    var d=tkDiff(e.date,today);
-    h+='<div class="tk-cd'+(d<=3?' soon':'')+'"><b>'+d+'</b><div><div class="tk-cdt">'+esc(e.title)+'</div><div class="tk-mut">'+tkMD(e.date)+' 週'+tkWd(e.date)+'</div></div></div>';
-  });
-  h+='</div>';
+  var today=tkToday(),h='';
   var now=list.filter(function(f){return !f.due||f.due===today;}),dn=done.filter(function(x){return x.date===today;});
   h+='<div class="card tk-c"><div class="tk-h"><b>今天 '+tkMD(today)+' 週'+tkWd(today)+'</b><span>'+(now.length+dn.length)+' 件・完成 '+dn.length+'</span></div>';
   if(!now.length&&!dn.length)h+='<div class="tk-none">今天沒有要追的</div>';
@@ -3948,8 +3962,33 @@ function tkRenderWeek(list,done){
   }
   return '<div class="tk-wkbox">'+h+'</div>';
 }
+var tkCalM=null;
+function tkAddM(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0');}
+function tkRenderCal(){
+  var today=tkToday(),we=tkAdd(tkWeek,6),fl=tkFollow().filter(function(f){return tkWhoOk(f.owner);});
+  var ev=tkEvents().filter(function(e){return e.kind==='shelf'||e.kind==='order'||e.kind==='ship'||e.kind==='cut';});
+  if(!tkCalM)tkCalM=today.slice(0,7);
+  var start=tkMon(tkCalM+'-01');
+  var h='<div class="card tk-c"><div class="tk-calh"><button class="tk-b" data-a="calM" data-k="-1" aria-label="上個月">‹</button><b>'+(+tkCalM.slice(0,4))+' 年 '+(+tkCalM.slice(5,7))+' 月</b><button class="tk-b" data-a="calM" data-k="1" aria-label="下個月">›</button></div><div class="tk-calg">';
+  ['一','二','三','四','五','六','日'].forEach(function(w){h+='<div class="tk-calw">'+w+'</div>';});
+  for(var i=0;i<42;i++){
+    var ds=tkAdd(start,i);
+    if(i%7===0&&i>=28&&ds.slice(0,7)>tkCalM)break;
+    var kinds={},dots='';
+    ev.forEach(function(e){if(e.date===ds)kinds[e.kind]=1;});
+    ['shelf','order','ship','cut'].forEach(function(k){if(kinds[k])dots+='<i class="k-'+k+'"></i>';});
+    if(fl.some(function(f){return f.due===ds;}))dots+='<i class="k-due"></i>';
+    h+='<button class="tk-cald'+(ds.slice(0,7)!==tkCalM?' out':'')+(ds===today?' today':'')+(ds>=tkWeek&&ds<=we?' wk':'')+'" data-a="calDay" data-k="'+ds+'" aria-label="'+tkMD(ds)+'"><span class="d">'+(+ds.slice(8))+'</span><span class="tk-dots">'+dots+'</span></button>';
+  }
+  h+='</div><div class="tk-leg"><span><i class="k-shelf"></i>上架</span><span><i class="k-order"></i>最晚下單</span><span><i class="k-ship"></i>最後出貨</span><span><i class="k-cut"></i>貨運截止</span><span><i class="k-due"></i>有事要追</span></div>';
+  h+='<div class="tk-sec">接下來的期限</div><div class="tk-up">';
+  var up=ev.filter(function(e){return e.date>=today;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,6);
+  if(!up.length)h+='<span class="tk-none">沒有</span>';
+  up.forEach(function(e){var d=tkDiff(e.date,today);h+='<span class="tk-bd '+(d<=3?'now':'soon')+'">'+(d===0?'今天':'剩 '+d+' 天')+'</span><span class="tk-upt"><i class="tk-dot k-'+e.kind+'"></i>'+esc(e.title)+'</span><span class="tk-mut">'+tkMD(e.date)+' 週'+tkWd(e.date)+'</span>';});
+  return h+'</div></div>';
+}
 function tkRenderSide(done){
-  var all=tkAll(),today=tkToday(),h='<div class="card tk-c"><div class="tk-h"><b>檔期進度</b><span>已完成 / 款數</span></div>';
+  var all=tkAll(),today=tkToday(),h=tkRenderCal()+'<div class="card tk-c"><div class="tk-h"><b>檔期進度</b><span>已完成 / 款數</span></div>';
   function row(lab,v,n){var p=n?Math.round(v/n*100):0;return '<div class="tk-kp"><span>'+lab+'</span><span class="v">'+v+' / '+n+'</span><div class="tk-pb"><i style="width:'+p+'%"></i></div></div>';}
   var ids=tkPeriodIds();
   if(!ids.length)h+='<div class="tk-none">沒有進行中的檔期</div>';
@@ -4075,7 +4114,9 @@ function tkClick(e){
   else if(a==='open'){tkOpen=(tkOpen===k?null:k);}
   else if(a==='close')tkOpen=null;
   else if(a==='ask')tkAsk={k:k,q:el.dataset.q,z:el.dataset.z||''};
-  else if(a==='wk')tkWeek=(k==='0'?tkMon(today):tkAdd(tkWeek,7*num(k)));
+  else if(a==='wk'){tkWeek=(k==='0'?tkMon(today):tkAdd(tkWeek,7*num(k)));tkCalM=tkAdd(tkWeek,3).slice(0,7);}
+  else if(a==='calM')tkCalM=tkAddM(tkCalM||today.slice(0,7),num(k));
+  else if(a==='calDay'){tkWeek=tkMon(k);tkCalM=k.slice(0,7);}
   else if(a==='cellAdd')tkCell={d:k,who:el.dataset.who};
   else if(a==='askCancel')tkAsk=null;
   else if(a==='pick'){tkPickDays(k,el.dataset.n);return;}
@@ -4178,7 +4219,7 @@ function tkSeedDemo(){
   al.periods.tk2={month:b.slice(0,7),name:tkMD(b)+'檔',date:b,target:1500,theme:'',colorRatio:'',elements:''};
   function item(id,no,od,dd){var it=JSON.parse(base);it.periodId='tk1';it.styleNo=no;it.orderDate=tkAdd(t,od);it.deliveryDate=tkAdd(t,dd);al.items[id]=it;}
   item('tki1','TW2004',-6,3);item('tki2','TW2005',-15,34);item('tki3','TW2006',-30,-13);
-  al.track={cfg:{cutoffs:[{name:'貨運行過年停收',sea:'2027-01-23',air:'2027-01-27',reopen:'2027-02-14',buffer:3}]},periods:{},
+  al.track={cfg:{cutoffs:[{name:'過年停收',sea:'2027-01-23',air:'2027-01-27',reopen:'2027-02-14',buffer:3}]},periods:{},
     styles:{
       d1:{periodId:'tk1',name:'牛仔寬褲',styleNo:'',owner:'示範A',vendor:'示範廠商A',kind:'cloth',denim:true,rounds:0},
       d2:{periodId:'tk2',name:'',styleNo:'TW2001',owner:'示範B',vendor:'示範廠商B',kind:'cloth',sampleSent:tkAdd(t,-12),sampleDays:9},
