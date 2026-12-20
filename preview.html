@@ -436,13 +436,18 @@ hidden,[hidden]{display:none !important}
 .tk-cald.out .d{color:#B8C0CE}
 .tk-cald.wk{background:#EEF2F9}
 .tk-cald:hover{background:#E3E9F4}
-.tk-cald.today .d{background:var(--ink);color:#fff;font-weight:700}
+.tk-cald.imp{background:#FBE9E7;box-shadow:inset 0 0 0 1px #F0C4BC}
+.tk-cald.imp .d{color:#8E2A1F;font-weight:700}
+.tk-cald.imp:hover{background:#F6D8D2}
+.tk-cald.imp.out{opacity:.55}
+.tk-cald.today .d,.tk-cald.imp.today .d{background:var(--ink);color:#fff;font-weight:700}
 .tk-dots{display:flex;gap:2px;height:5px}
 .tk-dots i,.tk-leg i,.tk-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#9AA6BA}
 .k-shelf{background:var(--ink)!important}.k-order{background:var(--orange)!important}.k-ship{background:var(--blue)!important}.k-cut{background:var(--danger)!important}
 .tk-mk.k-shelf{background:var(--ink)!important;color:#fff}.tk-mk.k-order{background:var(--orange-light)!important}.tk-mk.k-ship{background:var(--blue-light)!important}.tk-mk.k-cut{background:#FBE9E7!important}.tk-mk.k-arrive,.tk-mk.k-open{background:var(--blue-light)!important}
 .tk-leg{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
 .tk-leg i{margin-right:4px;vertical-align:2px}
+.tk-impbox{display:inline-block;width:10px;height:10px;border-radius:3px;background:#FBE9E7;box-shadow:inset 0 0 0 1px #F0C4BC;margin-right:4px;vertical-align:-1px}
 .tk-dot{margin-right:6px;vertical-align:2px}
 .tk-upt{word-break:keep-all}
 .tk-up{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:12.5px}
@@ -3974,13 +3979,13 @@ function tkRenderCal(){
   for(var i=0;i<42;i++){
     var ds=tkAdd(start,i);
     if(i%7===0&&i>=28&&ds.slice(0,7)>tkCalM)break;
-    var kinds={},dots='';
-    ev.forEach(function(e){if(e.date===ds)kinds[e.kind]=1;});
+    var kinds={},dots='',tip=[];
+    ev.forEach(function(e){if(e.date===ds){kinds[e.kind]=1;tip.push(e.title);}});
     ['shelf','order','ship','cut'].forEach(function(k){if(kinds[k])dots+='<i class="k-'+k+'"></i>';});
     if(fl.some(function(f){return f.due===ds;}))dots+='<i class="k-due"></i>';
-    h+='<button class="tk-cald'+(ds.slice(0,7)!==tkCalM?' out':'')+(ds===today?' today':'')+(ds>=tkWeek&&ds<=we?' wk':'')+'" data-a="calDay" data-k="'+ds+'" aria-label="'+tkMD(ds)+'"><span class="d">'+(+ds.slice(8))+'</span><span class="tk-dots">'+dots+'</span></button>';
+    h+='<button class="tk-cald'+(ds.slice(0,7)!==tkCalM?' out':'')+(ds===today?' today':'')+(ds>=tkWeek&&ds<=we?' wk':'')+(tip.length?' imp':'')+'" data-a="calDay" data-k="'+ds+'" aria-label="'+tkMD(ds)+(tip.length?' '+esc(tip.join('、')):'')+'"'+(tip.length?' title="'+esc(tip.join('、'))+'"':'')+'><span class="d">'+(+ds.slice(8))+'</span><span class="tk-dots">'+dots+'</span></button>';
   }
-  h+='</div><div class="tk-leg"><span><i class="k-shelf"></i>上架</span><span><i class="k-order"></i>最晚下單</span><span><i class="k-ship"></i>最後出貨</span><span><i class="k-cut"></i>貨運截止</span><span><i class="k-due"></i>有事要追</span></div>';
+  h+='</div><div class="tk-leg"><span><b class="tk-impbox"></b>重要期限</span><span><i class="k-shelf"></i>上架</span><span><i class="k-order"></i>最晚下單</span><span><i class="k-ship"></i>最後出貨</span><span><i class="k-cut"></i>貨運截止</span><span><i class="k-due"></i>有事要追</span></div>';
   h+='<div class="tk-sec">接下來的期限</div><div class="tk-up">';
   var up=ev.filter(function(e){return e.date>=today;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,6);
   if(!up.length)h+='<span class="tk-none">沒有</span>';
