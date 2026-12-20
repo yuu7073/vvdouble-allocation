@@ -977,6 +977,8 @@ function normalizeConfig(v){
     });
   }
   Object.keys(v).forEach(function(k){if(k.indexOf('mig')===0&&v[k])c[k]=v[k];});
+  if(v.sheetTitle)c.sheetTitle=String(v.sheetTitle);
+  if(v.storeAlias&&typeof v.storeAlias==='object'){c.storeAlias={};Object.keys(v.storeAlias).forEach(function(k){c.storeAlias[k]=arr(v.storeAlias[k]).map(String);});}
   return c;
 }
 
@@ -3095,7 +3097,7 @@ function openSheet(id){var it=ITEMS[id];if(!it)return;openSheetFromData(it);}
 function openSheetFromData(it){
   sheetItem=it;
   var p=PERIODS[it.periodId]||{};
-  var h='<div class="sh-title">台灣群秀下單明細</div>';
+  var h='<div class="sh-title">'+esc(CONFIG.sheetTitle||'下單明細')+'</div>';
   h+='<div class="sh-sub">'+esc((p.month||'')+'｜'+(p.name||''))+'　產單日 '+new Date().toLocaleDateString('zh-TW')+'</div>';
   h+='<table class="sh-tbl"><tr>'+
     '<td class="lbl">款號</td><td style="font-weight:800;font-size:15px">'+esc(it.styleNo||'')+'</td>'+
@@ -3165,7 +3167,8 @@ function wireSheet(){
 
 /* ---------- 採購排程（Google 試算表串接） ---------- */
 var SCHED_MAXROW=400,SCHED_MAXCOL=78;
-var STORE_ALIAS={'一中':['台中一中頭單','一中頭單','台中一中'],'新一中':['新一中鴻海直送','新一中頭單','新一中']};
+var STORE_ALIAS={'一中':['台中一中頭單','一中頭單','台中一中'],'新一中':['新一中頭單','新一中']};
+function storeAliases(st){return arr((CONFIG.storeAlias||{})[st]||[]).map(normHead).concat(STORE_ALIAS[st]||[]);}
 var schedState={sid:'',tab:'',pid:'',tabs:[],result:null,busy:''};
 var schedRendered=false;
 
@@ -3209,7 +3212,7 @@ function schedTargets(head){
   add(['預定頭單'],'預定頭單',function(it){return schedCell(arr(it.rows),function(r){return num(r.orderQty);});});
   add(['官網頭單'],'官網頭單',function(it){return schedCell(arr(it.rows),function(r){return num(r.web);});});
   allStores().slice().sort(function(a,b){return String(b).length-String(a).length;}).forEach(function(st){
-    add((STORE_ALIAS[st]||[]).concat([st+'頭單',st]),st,function(it){
+    add(storeAliases(st).concat([st+'頭單',st]),st,function(it){
       return schedCell(arr(it.rows),function(r){return (r.alloc&&r.alloc[st])||0;});
     });
   });
@@ -3703,7 +3706,7 @@ wireSheet();
 /* ================= 工作台／期限追蹤 ================= */
 var TK={cfg:null,periods:{},styles:{},todos:{},logs:{}};
 var tkView='today', tkWho='all', tkPid=null, tkOpen=null, tkAsk=null, tkDirty=false, tkAdding=false;
-var TK_DEFAULT={sea:15,air:7,photoLead:3,early:20,confirmLead:3,rework:10,rounds:2,sampleShip:3,sampleDefault:12,sampleDenim:10,sampleShoe:10,
+var TK_DEFAULT={sea:15,air:7,photoLead:3,early:20,confirmLead:3,rework:10,rounds:2,sampleShip:3,sampleDefault:7,sampleDenim:10,sampleShoe:10,
   prod:{cloth:20,acc:5,accCustom:10,shoe:15,shoeMold:30},sampleVendors:[],cutoffs:[]};
 var TK_KIND={cloth:'衣物',acc:'配件',accCustom:'配件 訂做',shoe:'鞋 沒開模',shoeMold:'鞋 有開模'};
 var TK_NUM=[['sea','海運天數'],['air','空運天數'],['photoLead','拍照樣比出貨早'],['early','最多提早下單'],['confirmLead','確定比下單早'],['rework','複版一輪'],['rounds','複版預留輪數'],['sampleShip','樣衣寄回台灣'],['sampleDefault','打樣 一般'],['sampleDenim','打樣 牛仔'],['sampleShoe','打樣 鞋款']];
@@ -3789,7 +3792,7 @@ function tkStart(){
 function tkRefresh(){if(currentTab==='work')renderWork();}
 function tkMe(){if(DEMO)return '示範A';var r=USER&&(ROLES[USER.uid]||ROLES[emailKey(USER.email)]);return (r&&r.name)||(USER&&USER.email)||'';}
 function tkPeople(){
-  if(DEMO)return ['示範A','示範B','示範C'];
+  if(DEMO)return ['示範A','示範B','示範C','示範D','示範E','示範F'];
   var s={},out=[];Object.keys(ROLES).forEach(function(k){var n=ROLES[k]&&ROLES[k].name;if(n&&!s[n]){s[n]=1;out.push(n);}});
   var me=tkMe();if(me&&!s[me])out.unshift(me);return out;
 }
