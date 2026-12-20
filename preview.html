@@ -3328,7 +3328,7 @@ function schedGuessTab(pid){
   var p=PERIODS[pid]||{},m=String(p.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(!m)return null;
   var yr=m[1],pre=m[2]+m[3];
-  var norm=function(t){return String(t).replace(/\s/g,'');};
+  var norm=function(t){return String(t).replace(/\s/g,'').replace(/^[^0-9A-Za-z\u4e00-\u9fff]+/,'');};
   var pick=null,pickYear=null;
   for(i=0;i<tabs.length;i++){
     var n=norm(tabs[i].tab),hit=(n===pre)?2:(n.indexOf(pre)===0?1:0);
@@ -3468,7 +3468,7 @@ function schedAppend(){
 }
 
 /* --- 下單人員：單款更新到排程表 --- */
-var SCHED_ST_ORDERED='已確認已下單',SCHED_ST_LATER=['廠商大貨已出','已到貨'];
+var SCHED_ST_ORDERED='已確認已下單',SCHED_ST_EARLY=['','打樣中','已確認尚未下單','已確認已下單'];
 var schedPushing='';
 function toastLong(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show');},7000);}
 function schedPushMarks(){
@@ -3542,8 +3542,8 @@ function schedPushPlan(it,rows){
   var row=-1;
   rows.forEach(function(r,i){if(i&&row<0&&String((r&&r[T.style])||'').trim()===sn)row=i;});
   var oldRow=row>=0?(rows[row]||[]):[],data=[];
-  var st=String(oldRow[X.status]||'').trim(),setSt=X.status>=0&&SCHED_ST_LATER.indexOf(st)<0;
-  var ship=X.ship>=0?schedShipText(it,oldRow[X.ship]):null;
+  var st=String(oldRow[X.status]||'').trim(),early=SCHED_ST_EARLY.indexOf(st)>=0,setSt=X.status>=0&&early;   /* 排程上已經是更後面的狀態就不動狀態與出大貨時間 */
+  var ship=(X.ship>=0&&early)?schedShipText(it,oldRow[X.ship]):null;
   if(row<0){
     var w=0,line=[],k;
     [T.style,X.status,X.ship].concat(T.ex.map(function(c){return c.i;}),T.cols.map(function(c){return c.i;})).forEach(function(i){if(i+1>w)w=i+1;});
@@ -3563,7 +3563,7 @@ function schedPushPlan(it,rows){
   if(ship!=null&&ship!==String(oldRow[X.ship]||''))data.push({a:X.ship,b:X.ship,row:row+1,values:[ship]});
   return {row:row+1,data:data};
 }
-function schedPushItem(id,btn){
+function schedPushItem(id,btn,retried){
   var it=ITEMS[id];if(!it)return;
   if(DEMO){toast('示範模式不會寫入排程表');return;}
   if(schedPushing)return;
@@ -3579,6 +3579,11 @@ function schedPushItem(id,btn){
       if(err){end(err);return;}
       var q=schedQuote(g.tab);
       gsApi(encodeURIComponent(g.sid)+'/values/'+encodeURIComponent(q+'!A1:'+colLetter(SCHED_MAXCOL-1)+SCHED_MAXROW),null,function(err,j){
+        if(err&&!retried&&/parse range|not found|找不到/i.test(String(err))&&(CONFIG.gsheetTabs||{})[it.periodId]){
+          /* 記住的工作表被改名了：忘掉舊名稱，重新找一次 */
+          delete CONFIG.gsheetTabs[it.periodId];schedPushing='';if(btn){btn.disabled=false;btn.textContent=label;}
+          schedPushItem(id,btn,true);return;
+        }
         if(err){end(err);return;}
         var plan=schedPushPlan(ITEMS[id]||it,arr(j.values));
         if(plan.err){end('排程工作表「'+g.tab+'」'+plan.err);return;}
@@ -3973,6 +3978,7 @@ function tkSave(s,patch,logText){
 function tkFollow(){
   var list=[];
   tkAll().forEach(function(s){
+    var pp=PERIODS[s.periodId];if(pp&&pp.date&&pp.date<tkToday())return;   /* 已上架的檔期不再追 */
     var r=tkCalc(s),st=tkStep(s,r);
     if(st.code!=='done'&&st.due)list.push({type:'step',s:s,r:r,step:st,due:st.due,owner:s.owner||'',label:st.label});
     if(s.ordered&&!s.shipped&&!s.arrived&&!s.photoSent&&r.photoBy)list.push({type:'photo',s:s,r:r,due:r.photoBy,owner:s.owner||'',label:'寄拍照樣'});
