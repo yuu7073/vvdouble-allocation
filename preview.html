@@ -5252,7 +5252,7 @@ function dvHead(){
   var opts=[['all','全部檔期（'+live.length+'）'],['none','未排檔期（'+cnt(function(s){return !s.periodId;})+'）']];
   tkPeriodIds().forEach(function(id){opts.push([id,tkPName(id)+'（'+cnt(function(s){return s.periodId===id;})+'）']);});
   if(nd||dvPid==='dropped')opts.push(['dropped','已放棄（'+nd+'）']);
-  return '<div class="card dv-head">'+dvSel('dv-sel','id="dvPidSel" aria-label="檔期"',dvPid,opts)+tkWhoChips()+'<label class="dv-srch">'+DV_IC.search+'<input id="dvQ" placeholder="款號、暫名、廠商" maxlength="30" value="'+esc(dvQ)+'" autocomplete="off"></label><div class="dv-acts"><button class="dv-btn" data-a="dvPickOpen">'+DV_IC.grid+'從收集器挑</button><button class="dv-btn pri" data-a="dvNewOpen">'+DV_IC.plus+'新增款式</button></div></div>';
+  return '<div class="card dv-head">'+dvSel('dv-sel','id="dvPidSel" aria-label="檔期"',dvPid,opts)+tkWhoChips()+'<label class="dv-srch">'+DV_IC.search+'<input id="dvQ" placeholder="款號、暫名、廠商" maxlength="30" value="'+esc(dvQ)+'" autocomplete="off"></label><div class="dv-acts">'+(DEMO?'<button class="dv-btn" data-a="dvPickOpen">'+DV_IC.grid+'從收集器挑</button>':'')+'<button class="dv-btn pri" data-a="dvNewOpen">'+DV_IC.plus+'新增款式</button></div></div>';
 }
 function dvDetail(){
   if(!tkOpen)return '';
