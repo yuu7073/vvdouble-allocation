@@ -742,7 +742,7 @@ html[data-theme="dark"]{--pg:linear-gradient(135deg,#0E1526 0%,#101B2E 55%,#141A
 html{min-height:100%}
 body{background:var(--pg) fixed}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--deco);pointer-events:none}
-header{background:var(--rail);backdrop-filter:blur(22px);box-shadow:none;border-bottom:1px solid var(--glass-bd)}
+header{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(22px);box-shadow:none;border-bottom:1px solid var(--glass-bd)}
 .hbrand{font-size:17px;font-weight:700;color:var(--ink)}
 /* 粗體只留主標與重要文字 */
 .dv-tg,select.dv-pd,.dv-who,.dv-ft .st,.dv-btn,.tk-b,.tk-tag,.tk-who,.tk-mk,.tk-ph,.tk-cdt,.chip i.n,.dv-ch em,.tk-bd,.dv-bg,.badge,.chips .chip.active,.tk-wk b,.tk-pt,.dv-tb .no,.tk-cald .d,#rail .tab.active,.btn{font-weight:400}
