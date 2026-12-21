@@ -334,15 +334,40 @@ a{color:var(--blue)}
 .crop-btns{display:flex;gap:10px}
 .crop-btns button{border:none;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 .bd-editing{outline:2px dashed var(--orange) !important;cursor:text}
-#shPanel{width:268px;flex:none;background:#fff;border-right:1px solid var(--line);height:calc(100vh - 178px);overflow-y:auto;padding:12px 14px 0;font-size:13px}
-#shPanel h4{margin:10px 0 2px;font-size:15px;color:var(--ink)}
-#shPanel .sh-l{display:block;font-weight:700;font-size:12px;margin:14px 0 6px;color:var(--ink)}
-#shPanel .sh-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#shPanel .tk-in{width:100%}
-#shPanel .sh-row .tk-in{flex:1;width:auto;min-width:0}
-#shPanel .chip{padding:4px 10px;font-size:12px}
-#shPanel .sh-foot{display:flex;gap:8px;margin:16px -14px 0;padding:12px 14px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
-#shPanel .sh-foot .btn,#shPanel .sh-foot .tk-b{flex:1;justify-content:center;height:32px;font-size:13px}
+#shPanel{width:288px;flex:none;background:#fff;border-right:1px solid var(--line);height:calc(100vh - 178px);overflow-y:auto;padding:0;font-size:13px;display:flex;flex-direction:column}
+#shPanel .sh-hd{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+#shPanel .sh-back{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);flex:none;padding:0}
+#shPanel .sh-back:hover{border-color:var(--blue);color:var(--blue-dark)}
+#shPanel .sh-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#shPanel .sh-ttl{min-width:0;display:flex;flex-direction:column;gap:2px}
+#shPanel .sh-ttl b{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shPanel .sh-ttl span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shPanel .sh-sec{padding:11px 14px 12px;border-bottom:1px solid var(--line)}
+#shPanel .sh-sec:last-of-type{border-bottom:0}
+#shPanel .sh-st{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:8px}
+#shPanel .sh-f{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+#shPanel .sh-f:last-child{margin-bottom:0}
+#shPanel .sh-f>label{font-size:12px;color:var(--ink);white-space:nowrap}
+#shPanel .sh-f.top{align-items:start}
+#shPanel .sh-f.top>label{line-height:32px}
+#shPanel .sh-stack{display:flex;flex-direction:column;gap:6px;min-width:0}
+#shPanel .tk-in{width:100%;height:32px;border-radius:8px;min-width:0}
+#shPanel .tk-in:focus{outline:none;border-color:var(--blue)}
+#shPanel .sh-seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#F4F6FA}
+#shPanel .sh-seg .chip{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:30px;padding:0 4px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;font-size:12px;color:var(--ink);white-space:nowrap}
+#shPanel .sh-seg .chip:last-child{border-right:0}
+#shPanel .sh-seg .chip:hover{background:#E9EDF5}
+#shPanel .sh-seg .chip.active{background:var(--ink);color:#fff;font-weight:700}
+#shPanel .sh-chk{display:flex;flex-direction:column;gap:2px;margin:0 -6px}
+#shPanel .sh-chk .chip{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-radius:8px;background:transparent;padding:6px 6px;font-size:12.5px;line-height:1.3;color:var(--ink)}
+#shPanel .sh-chk .chip::before{content:"";width:16px;height:16px;border:1.5px solid #9AA6BC;border-radius:4px;flex:none;background:#fff center/12px no-repeat}
+#shPanel .sh-chk .chip:hover{background:#F4F6FA}
+#shPanel .sh-chk .chip.active{background:transparent;color:var(--ink);font-weight:700}
+#shPanel .sh-chk .chip.active::before{border-color:var(--blue);background-color:var(--blue);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+#shPanel .sh-days{font-size:11.5px;color:var(--muted);margin:8px 0 0 58px}
+#shPanel .sh-days:empty{display:none}
+#shPanel .sh-foot{display:flex;gap:8px;margin-top:auto;padding:12px 14px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
+#shPanel .sh-foot .btn,#shPanel .sh-foot .tk-b{flex:1;justify-content:center;height:34px;font-size:13px;border-radius:8px}
 .sh-page{position:absolute;left:0;top:0;width:1600px;height:900px;background:#fff;box-shadow:0 6px 24px rgba(51,65,92,.22);pointer-events:none}
 .sh-ph{position:absolute;border:3px dashed #8E9DBA;border-radius:12px;background:#F5F7FB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#4A5878;pointer-events:auto;cursor:pointer;text-align:center}
 .sh-ph:hover{border-color:var(--blue);background:#EEF3FC;color:var(--blue-dark)}
@@ -4226,18 +4251,23 @@ function shDaysText(){
 function shRenderPanel(){
   var m=shMeta(),box=$('shPanel');if(!m||!box)return;
   var f=m.f||{},c=shCfg(),chips=arr(f.chips);
-  function seg(name,opts,cur){return '<div class="sh-row" data-seg="'+name+'">'+opts.map(function(o){return '<button class="chip'+(o[0]===cur?' active':'')+'" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
-  var h='<button class="tk-b" data-sh="back">返回工作台</button>';
-  h+='<h4>'+esc(m.no||'')+(bdSheet.name&&bdSheet.name!==m.no?' '+esc(bdSheet.name):'')+'</h4><div class="tk-mut">'+esc(bdSheet.sub||'')+'</div>';
-  h+='<label class="sh-l">打樣方式</label>'+seg('method',[['look','看圖打樣'],['mod','改款打樣'],['fabric','舊款換面料']],f.method||'look');
-  h+='<input class="tk-in" id="shBase" style="margin-top:8px" maxlength="30" placeholder="版型款號" value="'+esc(f.base||'')+'"'+((f.method||'look')==='look'?' hidden':'')+'>';
-  h+='<label class="sh-l">打樣尺寸</label>'+seg('size',[['4L','4L'],['XL','XL'],['依照版型','依照版型']],f.size||'');
-  h+='<label class="sh-l">長度設定</label><select class="tk-in" id="shLenSel"><option value="">選版型</option>'+c.lens.map(function(x,i){return '<option value="'+i+'"'+(f.lenKey===x.n?' selected':'')+'>'+esc(x.n)+'</option>';}).join('')+'</select>';
-  h+='<input class="tk-in" id="shLen" style="margin-top:8px" maxlength="60" placeholder="褲長 / 衣長 / 裙長 / 全長" value="'+esc(f.len||'')+'">';
-  h+='<label class="sh-l">腰圍設定</label><select class="tk-in" id="shWaist"><option value="">不寫</option>'+c.waists.map(function(x){var v=x.n+' '+x.v;return '<option value="'+esc(v)+'"'+(f.waist===v?' selected':'')+'>'+esc(x.n)+'</option>';}).join('')+'</select>';
-  h+='<label class="sh-l">常用句</label><div class="sh-row" data-seg="chips">'+c.phrases.map(function(p){return '<button class="chip'+(chips.indexOf(p)>=0?' active':'')+'" data-v="'+esc(p)+'">'+esc(p)+'</button>';}).join('')+'</div>';
-  h+='<label class="sh-l">發樣日／寄出日</label><div class="sh-row"><input type="date" class="tk-in" id="shSend" value="'+esc(f.send||'')+'"><input type="date" class="tk-in" id="shShip" value="'+esc(f.ship||'')+'"></div><div class="tk-mut" id="shDays" style="margin-top:6px"></div>';
-  h+='<div class="sh-foot"><button class="btn btn-primary btn-sm" data-sh="export">匯出圖片</button><button class="tk-b" data-sh="sent" id="shSentBtn">標記已發樣</button></div>';
+  function seg(name,opts,cur){return '<div class="sh-seg" data-seg="'+name+'">'+opts.map(function(o){return '<button type="button" class="chip'+(o[0]===cur?' active':'')+'" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+  function row(label,ctl,extra){return '<div class="sh-f'+(extra&&extra.top?' top':'')+'"'+(extra&&extra.id?' id="'+extra.id+'"':'')+(extra&&extra.hidden?' hidden':'')+'><label>'+label+'</label>'+ctl+'</div>';}
+  var look=(f.method||'look')==='look';
+  var h='<div class="sh-hd"><button type="button" class="sh-back" data-sh="back" title="返回工作台"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sh-ttl"><b>'+esc(m.no||'')+(bdSheet.name&&bdSheet.name!==m.no?' '+esc(bdSheet.name):'')+'</b><span>'+esc(bdSheet.sub||'')+'</span></div></div>';
+  h+='<div class="sh-sec"><div class="sh-st">打樣</div>';
+  h+=row('方式',seg('method',[['look','看圖'],['mod','改款'],['fabric','換面料']],f.method||'look'));
+  h+=row('版型','<input class="tk-in" id="shBase" maxlength="30" placeholder="版型款號" value="'+esc(f.base||'')+'">',{id:'shBaseRow',hidden:look});
+  h+=row('尺寸',seg('size',[['4L','4L'],['XL','XL'],['依照版型','依版型']],f.size||''));
+  h+='</div><div class="sh-sec"><div class="sh-st">長度與腰圍</div>';
+  h+=row('長度','<div class="sh-stack"><select class="tk-in" id="shLenSel"><option value="">選版型</option>'+c.lens.map(function(x,i){return '<option value="'+i+'"'+(f.lenKey===x.n?' selected':'')+'>'+esc(x.n)+'</option>';}).join('')+'</select><input class="tk-in" id="shLen" maxlength="60" placeholder="褲長 / 衣長 / 裙長 / 全長" value="'+esc(f.len||'')+'"></div>',{top:true});
+  h+=row('腰圍','<select class="tk-in" id="shWaist"><option value="">不寫</option>'+c.waists.map(function(x){var v=x.n+' '+x.v;return '<option value="'+esc(v)+'"'+(f.waist===v?' selected':'')+'>'+esc(x.n)+'</option>';}).join('')+'</select>');
+  h+='</div><div class="sh-sec"><div class="sh-st">日期</div>';
+  h+=row('發樣日','<input type="date" class="tk-in" id="shSend" value="'+esc(f.send||'')+'">');
+  h+=row('寄出日','<input type="date" class="tk-in" id="shShip" value="'+esc(f.ship||'')+'">');
+  h+='<div class="sh-days" id="shDays"></div>';
+  h+='</div><div class="sh-sec"><div class="sh-st">常用句</div><div class="sh-chk" data-seg="chips">'+c.phrases.map(function(p){return '<button type="button" class="chip'+(chips.indexOf(p)>=0?' active':'')+'" data-v="'+esc(p)+'">'+esc(p)+'</button>';}).join('')+'</div></div>';
+  h+='<div class="sh-foot"><button type="button" class="btn btn-primary btn-sm" data-sh="export">匯出圖片</button><button type="button" class="tk-b" data-sh="sent" id="shSentBtn">標記已發樣</button></div>';
   box.innerHTML=h;
   shDaysText();
 }
@@ -4260,7 +4290,7 @@ function shPanelClick(e){
     return;
   }
   [].forEach.call(g.querySelectorAll('.chip'),function(x){x.classList.toggle('active',x===b);});
-  if(name==='method')$('shBase').hidden=(v==='look');
+  if(name==='method')$('shBaseRow').hidden=(v==='look');
   var p={};p[name]=v;shSetF(p);
 }
 function shPanelChange(e){
