@@ -412,6 +412,7 @@ body.sheetmode #btnLib::after{content:"款式圖"}
 body.sheetmode #btnText::after{content:"文字"}
 body.sheetmode #btnNote::after{content:"便條"}
 body.sheetmode #btnSwatch::after{content:"色塊"}
+@media(max-width:1340px){body.sheetmode #btnNote,body.sheetmode #btnSwatch{width:34px;padding:0}body.sheetmode #btnNote::after,body.sheetmode #btnSwatch::after{content:none}}
 body.sheetmode #bdTabAdd{width:auto;padding:0 12px;font-size:13px;font-weight:700;border-style:solid;border-color:#B9C4DA;background:#fff;color:var(--ink)}
 .bd-text.bd-lt{font-weight:700;line-height:1.4;color:#111}
 body:not(.sheetmode) .sh-only{display:none !important}
