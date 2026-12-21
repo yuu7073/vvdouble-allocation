@@ -2894,7 +2894,7 @@ function wireBoardStatic(){
   $('bdViewport').addEventListener('mousedown',function(e){
     if(bdEditing)return;
     var ph=bdSheet&&e.target.closest('.sh-ph');
-    if(ph){e.preventDefault();shSlot=num(ph.dataset.slot);bdSel=[];renderBoard();bdUpdateSelUI();return;}
+    if(ph){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();shSlot=num(ph.dataset.slot);bdSel=[];renderBoard();bdUpdateSelUI();return;}
     if(e.target.closest('.bd-dot')){e.preventDefault();e.stopPropagation();return;}
     if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
     var t=e.target.closest('.bd-item');
