@@ -344,8 +344,10 @@ a{color:var(--blue)}
 #shPanel .sh-foot{display:flex;gap:8px;margin:16px -14px 0;padding:12px 14px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
 #shPanel .sh-foot .btn,#shPanel .sh-foot .tk-b{flex:1;justify-content:center;height:32px;font-size:13px}
 .sh-page{position:absolute;left:0;top:0;width:1600px;height:900px;background:#fff;box-shadow:0 6px 24px rgba(51,65,92,.22);pointer-events:none}
-.sh-ph{position:absolute;left:40px;top:40px;width:500px;height:820px;border:2px dashed #C2CDE0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9AA6BC;font-size:22px}
-.bd-text.bd-lt{font-weight:500;line-height:1.6}
+.sh-ph{position:absolute;left:40px;top:36px;width:500px;height:816px;border:2px dashed #C2CDE0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9AA6BC;font-size:22px}
+.bd-text.bd-lt{font-weight:700;line-height:1.4;color:#111}
+body:not(.sheetmode) .sh-only{display:none !important}
+.tt-hl{font-weight:800}
 .sh-exp .bd-img{box-shadow:none;border-radius:0}
 .sh-exp .bd-img img{border-radius:0}
 .sh-exp .bd-corner,.sh-exp .bd-dots,.sh-exp .bd-handle{display:none}
@@ -656,12 +658,20 @@ hidden,[hidden]{display:none !important}
   <button class="tt-btn" data-tcmd="italic" title="斜體"><i>I</i></button>
   <button class="tt-btn" data-tcmd="underline" title="底線"><u>U</u></button>
   <span class="tt-sep"></span>
-  <button class="tt-dot" data-tcolor="#33415C" style="background:#33415C" title="深板岩"></button>
-  <button class="tt-dot" data-tcolor="#4472C4" style="background:#4472C4" title="藍"></button>
-  <button class="tt-dot" data-tcolor="#ED7D31" style="background:#ED7D31" title="橘"></button>
-  <button class="tt-dot" data-tcolor="#C0392B" style="background:#C0392B" title="紅"></button>
-  <button class="tt-dot" data-tcolor="#3E8E5A" style="background:#3E8E5A" title="綠"></button>
+  <button class="tt-dot sh-hide" data-tcolor="#33415C" style="background:#33415C" title="深板岩"></button>
+  <button class="tt-dot sh-hide" data-tcolor="#4472C4" style="background:#4472C4" title="藍"></button>
+  <button class="tt-dot sh-hide" data-tcolor="#ED7D31" style="background:#ED7D31" title="橘"></button>
+  <button class="tt-dot sh-hide" data-tcolor="#C0392B" style="background:#C0392B" title="紅"></button>
+  <button class="tt-dot sh-hide" data-tcolor="#3E8E5A" style="background:#3E8E5A" title="綠"></button>
+  <button class="tt-dot sh-only" data-tcolor="#111111" style="background:#111111" title="黑"></button>
+  <button class="tt-dot sh-only" data-tcolor="#ff0000" style="background:#ff0000" title="紅"></button>
+  <button class="tt-dot sh-only" data-tcolor="#0000ff" style="background:#0000ff" title="藍"></button>
+  <button class="tt-dot sh-only" data-tcolor="#9900ff" style="background:#9900ff" title="紫"></button>
   <input id="ttColor" type="color" title="自訂顏色">
+  <span class="tt-sep sh-only"></span>
+  <button class="tt-btn tt-hl sh-only" data-thl="#ffff00" style="background:#ffff00;color:#111" title="黃底">A</button>
+  <button class="tt-btn tt-hl sh-only" data-thl="#ff0000" style="background:#ff0000;color:#fff;border-color:#ff0000" title="紅底白字">A</button>
+  <button class="tt-btn sh-only" data-thl="" title="取消底色"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block;margin:auto"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M5 19L19 5"/></svg></button>
   <span class="tt-sep"></span>
   <button class="tt-btn" id="ttFsDown" title="縮小文字"><span style="font-size:11px;font-weight:800">A−</span></button>
   <button class="tt-btn" id="ttFsUp" title="放大文字"><span style="font-size:13px;font-weight:800">A＋</span></button>
@@ -2710,8 +2720,15 @@ function wireBoardStatic(){
   $('bdTextTools').addEventListener('click',function(e){
     var fsBtn=e.target.closest('#ttFsUp,#ttFsDown');
     if(fsBtn){bdScaleFs(fsBtn.id==='ttFsUp'?1.2:1/1.2);bdSyncTtFs();return;}
-    var t=e.target.closest('[data-tcmd],[data-tcolor]');if(!t)return;
+    var t=e.target.closest('[data-tcmd],[data-tcolor],[data-thl]');if(!t)return;
     if(bdSavedRange){var s=window.getSelection();s.removeAllRanges();s.addRange(bdSavedRange);}
+    if(t.dataset.thl!=null){
+      document.execCommand('styleWithCSS',false,true);
+      document.execCommand('hiliteColor',false,t.dataset.thl||'transparent');
+      if(t.dataset.thl==='#ff0000')document.execCommand('foreColor',false,'#ffffff');
+      else if(t.dataset.thl==='#ffff00')document.execCommand('foreColor',false,'#111111');
+      return;
+    }
     if(t.dataset.tcmd)document.execCommand(t.dataset.tcmd,false,null);
     else document.execCommand('foreColor',false,t.dataset.tcolor);
   });
@@ -4039,8 +4056,8 @@ function shFrameHtml(){
 }
 function bdPastePos(w,h,off){
   if(bdSheet&&bdBoardId===shPages()[0]&&!Object.keys(bdItems).some(function(k){return bdItems[k].type==='image';})){
-    var sc=Math.min(500/w,820/h);
-    return {x:40+(500-w*sc)/2,y:40+(820-h*sc)/2,w:w*sc,h:h*sc};
+    var sc=Math.min(500/w,816/h);
+    return {x:40+(500-w*sc)/2,y:36+(816-h*sc)/2,w:w*sc,h:h*sc};
   }
   var c=bdCenter(),dw=bdSheet?420:280,dh=dw*h/w;
   return {x:c.x-dw/2+off,y:c.y-dh/2+off,w:dw,h:dh};
@@ -4074,33 +4091,39 @@ function shVals(f){
     ship:f.ship?'寄出 '+tkMD(f.ship)+'前':''
   };
 }
+/* 各行預設樣式照原本簡報的慣例：方式與尺寸黃底、長度腰圍紅字、面料打樣色紅底白字、發樣寄出紫字放大 */
+var SH_ST={hl:'background-color:#ffff00;color:#111111',red:'color:#ff0000',fab:'background-color:#ff0000;color:#ffffff',blue:'color:#0000ff',date:'color:#9900ff;font-size:1.15em'};
+function shLineHtml(k,v){
+  var st=(k==='method'||k==='size')?SH_ST.hl:(k==='len'||k==='waist')?SH_ST.red:(k==='send'||k==='ship')?SH_ST.date:k==='chip'?(/^(面料|打樣色|外層面料|打樣配色)/.test(v)?SH_ST.fab:/^其餘/.test(v)?'':SH_ST.blue):'';
+  return st?'<span style="'+st+'">'+esc(v)+'</span>':esc(v);
+}
 /* 只換掉對應的那一行，其他手打的行不動 */
 function shMerge(html,vals,chips,allChips){
   var L=shLinesOf(html),T=L.map(shTxt);
   function find(fn){for(var i=0;i<T.length;i++)if(fn(T[i]))return i;return -1;}
-  function put(i,v){L[i]=esc(v);T[i]=v;}
-  function ins(i,v){L.splice(i,0,esc(v));T.splice(i,0,v);}
+  function put(i,v,k){L[i]=shLineHtml(k,v);T[i]=v;}
+  function ins(i,v,k){L.splice(i,0,shLineHtml(k,v));T.splice(i,0,v);}
   function del(i){L.splice(i,1);T.splice(i,1);}
   function isDate(t){return SH_RE.send.test(t)||SH_RE.ship.test(t);}
   SH_HEAD.forEach(function(k,n){
     var i=find(function(t){return SH_RE[k].test(t);}),v=vals[k]||'';
-    if(i>=0){if(v)put(i,v);else del(i);return;}
+    if(i>=0){if(v&&T[i]!==v)put(i,v,k);else if(!v)del(i);return;}
     if(!v)return;
     var at=0;
     for(var j=0;j<n;j++){var p=find(function(t){return SH_RE[SH_HEAD[j]].test(t);});if(p>=0)at=Math.max(at,p+1);}
-    ins(at,v);
+    ins(at,v,k);
   });
   allChips.forEach(function(c){
     var i=find(function(t){return t===c;}),on=chips.indexOf(c)>=0;
     if(i>=0&&!on)del(i);
-    else if(i<0&&on){var p=find(isDate);ins(p<0?L.length:p,c);}
+    else if(i<0&&on){var p=find(isDate);ins(p<0?L.length:p,c,'chip');}
   });
   ['send','ship'].forEach(function(k){
     var i=find(function(t){return SH_RE[k].test(t);}),v=vals[k]||'';
-    if(i>=0){if(v)put(i,v);else del(i);return;}
+    if(i>=0){if(v&&T[i]!==v)put(i,v,k);else if(!v)del(i);return;}
     if(!v)return;
-    if(k==='send'){var p=find(function(t){return SH_RE.ship.test(t);});ins(p<0?L.length:p,v);}
-    else ins(L.length,v);
+    if(k==='send'){var p=find(function(t){return SH_RE.ship.test(t);});ins(p<0?L.length:p,v,k);}
+    else ins(L.length,v,k);
   });
   return L.join('<br>');
 }
@@ -4118,7 +4141,7 @@ function shApply(){
     Object.keys(bdItems).forEach(function(k){if(bdItems[k].main)id=k;});
     var old=id?(bdItems[id].html||esc(bdItems[id].text||'').replace(/\n/g,'<br>')):'';
     var html=shMerge(old,shVals(f),arr(f.chips),shCfg().phrases),txt=shLinesOf(html).map(shTxt).join('\n');
-    if(!id){bdAdd({type:'text',main:true,lt:true,fs:26,x:600,y:76,w:940,h:44,html:html,text:txt});bdSel=[];bdUpdateSelUI();return;}
+    if(!id){bdAdd({type:'text',main:true,lt:true,fs:44,x:600,y:52,w:950,h:64,html:html,text:txt});bdSel=[];bdUpdateSelUI();return;}
     if(bdItems[id].html===html)return;
     bdMark();
     bdItems[id].html=html;bdItems[id].text=txt;bdWrite(id);renderBoard();
@@ -4214,7 +4237,7 @@ function shOpen(key){
   shRenderPanel();
   boardAttach(shPages()[0]);
   if(fresh){
-    bdAdd({type:'text',lt:true,fs:18,x:1330,y:30,w:230,h:28,text:m.no,html:esc(m.no)});
+    bdAdd({type:'text',lt:true,fs:22,x:40,y:864,w:300,h:30,text:m.no,html:'<span style="color:#888888;font-weight:500">'+esc(m.no)+'</span>'});
     shApply();
     var item=s.itemId&&ITEMS[s.itemId],src=item?imgSrc(arr(item.images)[0]||item.image||''):'';
     if(src){var probe=new Image();probe.onload=function(){if(!bdSheet||bdSheet.id!==sid)return;var pp=bdPastePos(probe.width,probe.height,0);bdAdd({type:'image',src:src,x:pp.x,y:pp.y,w:pp.w,h:pp.h});bdSel=[];bdUpdateSelUI();bdHistReset();};probe.src=src;}
@@ -4234,7 +4257,7 @@ function shAddPage(){
   shMeta().pages[pid]={order:n};
   dbSet(shMetaPath()+'/pages/'+pid,{order:n});
   boardAttach(pid);
-  bdAdd({type:'text',lt:true,fs:28,x:60,y:40,w:1000,h:44,text:lab,html:esc(lab)});
+  bdAdd({type:'text',lt:true,fs:44,x:50,y:36,w:1400,h:62,text:lab,html:'<span style="'+SH_ST.fab+'">'+esc(lab)+'</span>'});
   bdSel=[];bdUpdateSelUI();bdHistReset();
 }
 function shDelPage(){
