@@ -4044,18 +4044,19 @@ function tkItem(f,o){
   if(f.type!=='todo')h+=tkAskRow(k,f.r,z);
   return h;
 }
-function tkDoneRow(x){return '<div class="tk-it done"><span class="tk-ck on">'+TK_ICON.check+'</span><span class="tk-tag">'+x.tag+'</span><span class="tk-tx">'+esc(x.text)+'</span></div>';}
+/* 已完成的項目：再點一次勾勾可以取消（按錯時用）；「下單」來自下單單，不提供取消 */
+function tkDoneRow(x){var can=!!x.undo;return '<div class="tk-it done">'+(can?'<button class="tk-ck on" data-a="undo" data-k="'+esc(x.undo.k)+'" data-f="'+esc(x.undo.f)+'" title="取消完成" aria-label="取消完成">'+TK_ICON.check+'</button>':'<span class="tk-ck on">'+TK_ICON.check+'</span>')+'<span class="tk-tag">'+x.tag+'</span><span class="tk-tx">'+esc(x.text)+'</span></div>';}
 function tkDoneList(){
   var out=[];
-  function add(date,tag,text,owner){if(date)out.push({date:date,tag:tag,text:text,owner:owner||''});}
+  function add(date,tag,text,owner,undo){if(date)out.push({date:date,tag:tag,text:text,owner:owner||'',undo:undo||null});}
   tkAll().forEach(function(s){
-    var n=tkName(s),o=s.owner||'';
-    add(s.sampleSent,'發樣',n,o);if(!s.noSample)add(s.sampleGot,'收樣',n,o);add(s.confirmed,'確認',n,o);
-    arr(s.reworks).forEach(function(r){add(r.got,'複版',n,o);});
+    var n=tkName(s),o=s.owner||'',k=s.key;
+    add(s.sampleSent,'發樣',n,o,{k:k,f:'sampleSent'});if(!s.noSample)add(s.sampleGot,'收樣',n,o,{k:k,f:'sampleGot'});add(s.confirmed,'確認',n,o,{k:k,f:'confirmed'});
+    arr(s.reworks).forEach(function(r,i,all){add(r.got,'複版',n,o,i===all.length-1?{k:k,f:'rework'}:null);});
     if(s.ordered)add(s.orderDate,'下單',n,o);
-    add(s.photoSent,'拍樣',n,o);add(s.shipped,'大貨',n,o);add(s.arrived,'到貨',n,o);
+    add(s.photoSent,'拍樣',n,o,{k:k,f:'photoSent'});add(s.shipped,'大貨',n,o,{k:k,f:'shipped'});add(s.arrived,'到貨',n,o,{k:k,f:'arrived'});
   });
-  Object.keys(TK.todos).forEach(function(id){var t=TK.todos[id];if(t.doneAt)add(t.doneAt,'待辦',t.text,t.owner);});
+  Object.keys(TK.todos).forEach(function(id){var t=TK.todos[id];if(t.doneAt)add(t.doneAt,'待辦',t.text,t.owner,{k:id,f:'todo'});});
   return out;
 }
 function tkEvents(){
@@ -4298,6 +4299,13 @@ function tkClick(e){
   }
   else if(a==='todoDone')dbUpdate(ROOT+'/track/todos/'+k,{doneAt:today,doneBy:tkMe()});
   else if(a==='todoUndo')dbUpdate(ROOT+'/track/todos/'+k,{doneAt:null,doneBy:null});
+  else if(a==='undo'){
+    var uf=el.dataset.f;
+    if(uf==='todo'){dbUpdate(ROOT+'/track/todos/'+k,{doneAt:null,doneBy:null});return;}
+    s=tkFind(k);if(!s||!s.id)return;
+    if(uf==='rework'){var rl=arr(s.reworks);if(rl.length){delete rl[rl.length-1].got;tkSave(s,{reworks:rl},'取消：第 '+rl.length+' 輪複版收到');}}
+    else{var up={};up[uf]=null;if(uf==='sampleGot')up.noSample=null;var nm={sampleSent:'發樣',sampleGot:'收樣',confirmed:'確認',photoSent:'拍樣',shipped:'大貨',arrived:'到貨'}[uf]||uf;tkSave(s,up,'取消完成：'+nm);}
+  }
   else if(a==='todoDel')dbRemove(ROOT+'/track/todos/'+k);
   else if(a==='logAdd'){
     var inp=el.closest('.tk-form').querySelector('[data-f="logText"]'),txt=inp.value.trim();if(!txt)return;
