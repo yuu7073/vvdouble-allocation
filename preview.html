@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VV DOUBLE 採購配貨中心</title>
+<title>VV DOUBLE 採購開發中心</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2333415C%22%2F%3E%3Cg%20transform%3D%22translate(0%2C7)%22%3E%3Cpath%20d%3D%22M32%2020%20v-2%20a5.5%205.5%200%201%201%205.5%20-5.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M32%2021%20L11%2039%20a3.5%203.5%200%200%200%202.3%206.2%20h37.4%20a3.5%203.5%200%200%200%202.3%20-6.2%20Z%22%20fill%3D%22%23ED7D31%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<script>try{if(localStorage.getItem('vvTheme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>try{var vvT=localStorage.getItem('vvTheme');if(vvT==='dark'||vvT==='lilac')document.documentElement.setAttribute('data-theme',vvT);}catch(e){}</script>
 <style>
 :root{
   --blue:#4472C4; --blue-dark:#2F5597; --blue-light:#EDF1F8; --blue-soft:#E1E9F8; --blue-hover:#2F5597;
@@ -721,11 +721,80 @@ select.dv-pd.has{border:1px solid transparent;background:var(--blue-light);color
 .dv-bg.go{background:var(--grn-bg);color:var(--grn-tx)}
 .dv-bg.rw{background:var(--orange-light);color:var(--org-tx)}
 select.dv-pd{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:center}
+
+/* ================= 外觀：霧面玻璃區塊＋暈染底（亮色冰藍／亮色紫霧／暗色冰藍） ================= */
+:root{--pg:linear-gradient(135deg,#B7C5E4 0%,#C9D2E6 50%,#D5D7E2 100%);--deco:radial-gradient(circle at 16% 28%,rgba(141,174,233,0.8) 0,rgba(141,174,233,0) 26%),radial-gradient(circle at 42% 64%,rgba(255,255,255,0.85) 0,rgba(255,255,255,0) 24%),radial-gradient(circle at 64% 60%,rgba(166,219,245,0.85) 0,rgba(166,219,245,0) 20%),radial-gradient(circle at 72% 50%,rgba(111,168,236,0.55) 0,rgba(111,168,236,0) 9%),radial-gradient(circle at 16% 88%,rgba(86,166,180,0.65) 0,rgba(86,166,180,0) 13%),radial-gradient(circle at 86% 26%,rgba(255,255,255,0.6) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 82% 34%,rgba(95,169,184,0.45) 0,rgba(95,169,184,0) 8%),radial-gradient(circle at 60% 96%,rgba(201,214,236,0.7) 0,rgba(201,214,236,0) 20%);
+  --glass:rgba(255,255,255,.5);--glass-bd:rgba(255,255,255,.85);--rail:rgba(255,255,255,.42);--sh:0 10px 34px rgba(50,80,150,.16);--sh2:0 4px 14px rgba(50,80,150,.12);
+  --cd:rgba(255,255,255,.92);--em:rgba(255,255,255,.85);--seg:rgba(255,255,255,.75);--im:rgba(63,127,224,.10);--glow:rgba(63,127,224,.35);
+  --bg:#D3DBEC;--blue:#3F7FE0;--blue-dark:#2457B0;--blue-light:#E3EDFC;--blue-soft:#D2E2FA;--blue-hover:#2457B0;--inkbg:#3F7FE0;--ink:#20304F;--muted:#6F80A0;
+  --line:rgba(63,127,224,.18);--line2:rgba(63,127,224,.34);--soft:rgba(255,255,255,.55);--soft2:rgba(63,127,224,.09);--grad:linear-gradient(135deg,#55A9F0,#4A6FE2);--today:rgba(63,127,224,.09)}
+html[data-theme="lilac"]{--pg:linear-gradient(115deg,#E5DFF4 0%,#EDE6F3 50%,#E3F4EC 100%);--deco:radial-gradient(circle at 20% 26%,rgba(243,164,206,0.7) 0,rgba(243,164,206,0) 14%),radial-gradient(circle at 26% 20%,rgba(247,227,160,0.6) 0,rgba(247,227,160,0) 9%),radial-gradient(circle at 84% 14%,rgba(242,167,212,0.65) 0,rgba(242,167,212,0) 12%),radial-gradient(circle at 54% 46%,rgba(246,239,166,0.75) 0,rgba(246,239,166,0) 22%),radial-gradient(circle at 60% 78%,rgba(240,179,212,0.7) 0,rgba(240,179,212,0) 26%),radial-gradient(circle at 50% 92%,rgba(117,102,198,0.7) 0,rgba(117,102,198,0) 18%),radial-gradient(circle at 22% 90%,rgba(160,167,101,0.55) 0,rgba(160,167,101,0) 13%),radial-gradient(circle at 86% 62%,rgba(242,155,190,0.5) 0,rgba(242,155,190,0) 10%);
+  --sh:0 10px 34px rgba(110,90,190,.14);--sh2:0 4px 14px rgba(110,90,190,.11);--im:rgba(125,105,220,.10);--glow:rgba(130,105,225,.35);
+  --bg:#E6E0F2;--blue:#7C66DB;--blue-dark:#5440B5;--blue-light:#EDE9FC;--blue-soft:#DFD8FA;--blue-hover:#5440B5;--inkbg:#7C66DB;--ink:#2E2952;--muted:#8580A8;
+  --line:rgba(124,102,219,.18);--line2:rgba(124,102,219,.32);--soft2:rgba(124,102,219,.09);--grad:linear-gradient(135deg,#8B77EC,#D987D2);--today:rgba(124,102,219,.09)}
+html[data-theme="dark"]{--pg:linear-gradient(135deg,#0E1526 0%,#101B2E 55%,#141A28 100%);--deco:radial-gradient(circle at 16% 26%,rgba(63,111,224,0.6) 0,rgba(63,111,224,0) 26%),radial-gradient(circle at 44% 62%,rgba(191,216,255,0.18) 0,rgba(191,216,255,0) 22%),radial-gradient(circle at 66% 58%,rgba(63,182,224,0.4) 0,rgba(63,182,224,0) 20%),radial-gradient(circle at 16% 90%,rgba(31,138,138,0.55) 0,rgba(31,138,138,0) 14%),radial-gradient(circle at 88% 24%,rgba(90,123,232,0.35) 0,rgba(90,123,232,0) 16%),radial-gradient(circle at 84% 92%,rgba(39,76,154,0.5) 0,rgba(39,76,154,0) 20%);
+  --glass:rgba(255,255,255,.07);--glass-bd:rgba(255,255,255,.15);--rail:rgba(255,255,255,.05);--sh:0 12px 36px rgba(0,0,0,.35);--sh2:0 4px 14px rgba(0,0,0,.25);
+  --cd:rgba(255,255,255,.09);--em:rgba(255,255,255,.14);--seg:rgba(255,255,255,.07);--im:rgba(255,255,255,.08);--glow:rgba(80,150,240,.45);
+  --bg:#0D1322;--card:#1B2438;--blue:#5AA5F0;--blue-dark:#BBDCFF;--blue-light:rgba(90,165,240,.2);--blue-soft:rgba(90,165,240,.3);--blue-hover:#5AA5F0;--inkbg:#5AA5F0;--ink:#EAF1FC;--muted:#97A8C6;
+  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.24);--soft:rgba(255,255,255,.05);--soft2:rgba(255,255,255,.09);--grad:linear-gradient(135deg,#55B6F0,#4A6FE2);--today:rgba(255,255,255,.07)}
+/* 紙張類畫面不跟著外觀變 */
+.sh-page,body.sheetmode #bdWorld,body:not(.sheetmode) #bdViewport,.sh-exp,#sheetModal .sheet-panel{--glass:#FFFFFF;--glass-bd:#D5DCEA;--cd:#FFFFFF;--em:#E9EDF5;--seg:#FFFFFF;--im:#E9EDF5;--sh:none;--sh2:none;--glow:transparent;--grad:#4472C4;--today:#F5F7FB}
+html{min-height:100%}
+body{background:var(--pg) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--deco);pointer-events:none}
+header{background:var(--rail);backdrop-filter:blur(22px);box-shadow:none;border-bottom:1px solid var(--glass-bd)}
+.hbrand{font-size:17px;font-weight:700;color:var(--ink)}
+/* 粗體只留主標與重要文字 */
+.dv-tg,select.dv-pd,.dv-who,.dv-ft .st,.dv-btn,.tk-b,.tk-tag,.tk-who,.tk-mk,.tk-ph,.tk-cdt,.chip i.n,.dv-ch em,.tk-bd,.dv-bg,.badge,.chips .chip.active,.tk-wk b,.tk-pt,.dv-tb .no,.tk-cald .d,#rail .tab.active,.btn{font-weight:400}
+.dv-btn.pri,.btn-primary{font-weight:500}
+.dv-nm,.dv-ch,.tk-h b,.tk-link,.tk-dd .n,.tk-dt,.dv-ft .dt.red,.tk-calh b{font-weight:700}
+/* 區塊 */
+.card,.tk-wkbox{border-radius:22px;background:var(--glass);border:1px solid var(--glass-bd);box-shadow:var(--sh);backdrop-filter:blur(22px)}
+.dv-head,.tk-head{padding:12px 16px}
+.dv-kb{gap:14px}
+.dv-col{border-radius:22px;padding:14px 12px 6px;background:var(--glass);border:1px solid var(--glass-bd);box-shadow:var(--sh);backdrop-filter:blur(22px)}
+.dv-ch{font-size:14px;padding:2px 6px 12px}
+.dv-ch .dot{width:10px;height:10px}
+.dv-ch em{background:var(--em);color:var(--ink);height:20px;min-width:22px;border-radius:10px}
+.dv-cd{border-radius:16px;box-shadow:var(--sh2);border:1px solid transparent;padding:11px;background:var(--cd)}
+.dv-cd.late{border-color:var(--red-bd)}
+.dv-im{border-radius:12px;background:var(--im)}
+.dv-btn{border-radius:12px;height:36px}.dv-btn.sm{border-radius:10px;height:28px}
+.dv-btn.pri,.btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 16px var(--glow)}
+.dv-btn.pri:hover{background:var(--grad);filter:brightness(1.06)}
+.chips{border-radius:12px;background:var(--seg)}.chips .chip{height:34px}
+.chips .chip.active{background:var(--inkbg);color:#fff}
+.dv-sel,.dv-srch{border-radius:12px;height:36px}
+.tk-it{border-radius:12px;background:var(--cd)}.tk-b{border-radius:9px;height:28px}
+.dv-tg,.tk-tag{border-radius:7px;height:20px}
+select.dv-pd{height:20px;border-radius:7px}
+.tk-dr.today,.tk-cald.wk{background:var(--today)}
+.dv-dlg{border-radius:20px}
+.dv-det .card{background:transparent;border:0;backdrop-filter:none}
+#demoBanner{background:rgba(240,162,60,.22);color:var(--ink);backdrop-filter:blur(14px);font-weight:400}
+/* 左側導覽 */
+#rail{background:var(--rail);backdrop-filter:blur(24px);border-right:1px solid var(--glass-bd)}
+#rail .rail-logo{width:44px;height:38px;background:none;color:var(--blue);border-radius:0}
+#rail .rail-logo svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#rail .tab{border-radius:14px}
+#rail .tab.active{background:var(--grad);color:#fff}
+#rail .rail-theme{background:var(--seg);gap:4px;padding:5px}
+#rail .rail-theme button{width:34px;height:30px}
+#rail .rail-theme button i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+@media(max-width:720px){#rail .rail-logo{display:none}}
+/* 暗色補強 */
+html[data-theme="dark"] .dv-cd{border-color:rgba(255,255,255,.1)}html[data-theme="dark"] .dv-cd.late{border-color:var(--red-bd)}
+html[data-theme="dark"] .tk-it{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .dv-btn,html[data-theme="dark"] .tk-b,html[data-theme="dark"] .dv-sel,html[data-theme="dark"] .dv-srch,html[data-theme="dark"] button.dv-tg{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+html[data-theme="dark"] .dv-btn.pri,html[data-theme="dark"] .btn-primary{background:var(--grad);border-color:transparent}
+html[data-theme="dark"] select.dv-pd{background:transparent}html[data-theme="dark"] select.dv-pd.has{background:var(--blue-light)}
+html[data-theme="dark"] .dv-who,html[data-theme="dark"] .tk-who,html[data-theme="dark"] .chip i.dot,html[data-theme="dark"] .dv-menu i{filter:brightness(1.75) saturate(.85)}
+html[data-theme="dark"] .dv-dlg,html[data-theme="dark"] .dv-menu{background:#18213A;border:1px solid rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
 <aside id="rail">
-  <div class="rail-logo">VV</div>
+  <div class="rail-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 6a2 2 0 1 0 -4 0c0 1.667 .67 3 2 4h-.008l7.971 4.428a2 2 0 0 1 1.029 1.749v.823a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-.823a2 2 0 0 1 1.029 -1.749l7.971 -4.428"/></svg></div>
   <nav class="tabs">
     <button class="tab active" data-tab="work"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 4.9M3.5 12l1.2 1.2L7 10.9M3.5 18l1.2 1.2L7 16.9"/></svg><span>工作台</span></button>
     <button class="tab" data-tab="dev"><svg viewBox="0 0 24 24"><path d="M15 4l6 2v5h-3v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8H3V6l6-2a3 3 0 0 0 6 0"/></svg><span>款式開發</span></button>
@@ -741,17 +810,18 @@ select.dv-pd{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:ce
     <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>設定</span></button>
   </nav>
   <div class="rail-theme" role="group" aria-label="外觀">
-    <button type="button" data-theme-set="light" title="淺色" aria-label="淺色"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
-    <button type="button" data-theme-set="dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <button type="button" data-theme-set="ice" title="亮色 冰藍" aria-label="亮色 冰藍"><i style="background:linear-gradient(135deg,#8FC4F5,#4A6FE2)"></i></button>
+    <button type="button" data-theme-set="lilac" title="亮色 紫霧" aria-label="亮色 紫霧"><i style="background:linear-gradient(135deg,#8B77EC,#EBA3D6)"></i></button>
+    <button type="button" data-theme-set="dark" title="暗色 冰藍" aria-label="暗色 冰藍"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   </div>
 </aside>
 <script>
 (function(){
   var root=document.documentElement,btns=document.querySelectorAll('[data-theme-set]');
-  function show(){var cur=root.getAttribute('data-theme')==='dark'?'dark':'light';[].forEach.call(btns,function(x){x.classList.toggle('on',x.getAttribute('data-theme-set')===cur);});}
+  function show(){var cur=root.getAttribute('data-theme')||'ice';[].forEach.call(btns,function(x){x.classList.toggle('on',x.getAttribute('data-theme-set')===cur);});}
   [].forEach.call(btns,function(x){x.addEventListener('click',function(){
     var t=x.getAttribute('data-theme-set');
-    if(t==='dark')root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+    if(t==='dark'||t==='lilac')root.setAttribute('data-theme',t);else root.removeAttribute('data-theme');
     try{localStorage.setItem('vvTheme',t);}catch(e){}
     show();
   });});
@@ -761,7 +831,7 @@ select.dv-pd{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:ce
 <div id="demoBanner" class="demo-banner" hidden>示範模式：資料只存在本頁，不會寫入資料庫（網址去掉 ?demo 即為正式版）</div>
 <header>
   <div class="hin">
-    <div class="hbrand">VV <span>DOUBLE</span>｜採購配貨中心</div>
+    <div class="hbrand">VV DOUBLE｜採購開發中心</div>
     <button class="tab" id="backBtn" hidden>&larr; 回上一頁</button>
     <div id="userBox" class="hint" style="margin-left:auto;display:flex;align-items:center;gap:8px" hidden><span id="userEmail"></span><button class="btn btn-ghost btn-sm" id="logoutBtn">登出</button></div>
   </div>
@@ -914,7 +984,7 @@ select.dv-pd{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:ce
 
 <div id="login" hidden>
   <div class="login-box">
-    <h2>VV DOUBLE 採購配貨中心</h2>
+    <h2>VV DOUBLE 採購開發中心</h2>
     <p>請用 Email 登入</p>
     <input id="loginEmail" type="email" placeholder="Email" autocomplete="username">
     <input id="loginPw" type="password" placeholder="密碼" autocomplete="current-password">
@@ -1012,7 +1082,7 @@ select.dv-pd{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:ce
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-/* ================= VV DOUBLE 採購配貨中心 ================= */
+/* ================= VV DOUBLE 採購開發中心 ================= */
 var DEMO = /[?&]demo/.test(location.search)||/preview\.html$/.test(location.pathname);
 var firebaseConfig = {
   apiKey:"AIzaSyAcdAzwAi65EUnmXAlnnNdL53bNWsjEwZQ",
@@ -5083,7 +5153,7 @@ function tkSeedDemo(){
 /* ---------- 款式開發（看板）與打樣單清單 ---------- */
 var dvPid='all', dvQ='', dvMenu=null, dvPdAsk=null, dvDirty=false, dvNew=null, dvPick=null, dvOrderFor=null;
 var shlSt='all', shlQ='', shlDirty=false;
-var DV_COLS=[['send','未發樣','#8C96AA'],['sample','打樣中','#4472C4'],['rework','複版中','#ED7D31'],['order','待下單','#C0392B'],['done','已下單','#3E8E5A']];
+var DV_COLS=[['send','未發樣','#9DAAC4'],['sample','打樣中','var(--blue)'],['rework','複版中','#F0A23C'],['order','待下單','#E5627A'],['done','已下單','#3FAE95']];
 var DV_IC={
   img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5 4 3.5 3-2.5 3.5 3"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -5265,8 +5335,8 @@ function dvWire(){
     if(e.target.id==='dvFile'){var f=e.target.files[0];e.target.value='';if(f)dvSetImg(f);}
     else if(e.target.id==='dvP_owner'&&dvPick)dvPick.owner=e.target.value;
   });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(dvNew||dvPick))dvModalClose();});
   m.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){dvModalClose();return;}
     if(e.key==='Enter'&&dvNew&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&!e.isComposing){e.preventDefault();dvCreate(false);}
   });
   window.addEventListener('paste',function(e){
