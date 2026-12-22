@@ -4367,7 +4367,7 @@ function tkCalc(st){
   r.sampleDays=num(st.sampleDays)||tkSampleDays(st,c);
   r.sampleGetBy=tkAdd(r.confirmBy,-r.rounds*(c.rework+c.sampleShip));
   r.sampleSendBy=tkAdd(r.sampleGetBy,-(r.sampleDays+c.sampleShip));
-  r.photoBy=tkAdd(st.deliveryDate||r.shipBy,-c.photoLead);
+  r.photoBy=isExcl(st.periodId)?'':tkAdd(st.deliveryDate||r.shipBy,-c.photoLead);   /* 門市獨賣不用另外寄拍照樣 */
   r.transit=r.mode==='air'?c.air:c.sea;
   return r;
 }
@@ -5006,6 +5006,7 @@ function tkDetailCard(){
   var nx=tkFollow().filter(function(f){return f.type!=='todo'&&f.s.key===s.key;});
   if(nx.length){h+='<div class="tk-sec">下一步</div>';nx.forEach(function(f){h+=tkItem(f,{date:true,zone:'det'});});}
   var line=[['最晚發樣',r.sampleSendBy,s.sampleSent,'已發'],['最晚收樣',r.sampleGetBy,s.sampleGot,'已收'],['最晚確定',r.confirmBy,s.confirmed,'已確定'],['下單',r.orderBy,s.orderDate,'已下'],['拍照樣',r.photoBy,s.photoSent,'已寄'],['最後出貨',r.shipBy,s.shipped,'已出'],['最晚到倉',r.arrive,s.arrived,'已到'],['上架',r.shelf,'','']];
+  if(isExcl(s.periodId))line=line.filter(function(x){return x[0]!=='拍照樣';});
   h+='<div class="tk-line">';
   line.forEach(function(x){h+='<div class="tk-cell'+(x[2]?' ok':'')+'"><div class="tk-mut">'+x[0]+'</div><div class="tk-date">'+tkMD(x[1])+'</div><div class="tk-act">'+(x[2]?tkMD(x[2])+' '+x[3]:'&nbsp;')+'</div></div>';});
   h+='</div><div class="tk-mut">最早下單 '+tkMD(r.orderFrom)+(rw.length?'・複版 '+rw.length+' 輪':'')+(r.cut?'・'+esc(r.cut)+'提前':'')+(s.deliveryDate?'・下單卡交大貨 '+tkMD(s.deliveryDate):'')+'</div>';
