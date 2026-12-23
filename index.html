@@ -95,7 +95,7 @@ body{padding-left:84px}
   font-size:12.5px;font-family:inherit;color:var(--slate);box-shadow:0 3px 9px rgba(51,65,92,.16);cursor:pointer}
 #noteLayer .nt-fab button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 #noteLayer .nt-fab button.main b{background:var(--orange);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:5px}
-.boardmode #noteLayer,.workmode #noteLayer{display:none}
+.boardmode #noteLayer{display:none}
 .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(51,65,92,.08);margin-bottom:14px}
 .card h3{margin:0 0 12px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h3 .sub{font-size:12px;color:var(--muted);font-weight:400}
@@ -1516,7 +1516,7 @@ function refresh(){
 }
 
 /* ---------- 便條紙（浮動） ---------- */
-var NOTE_PAGES={overview:'總覽',list:'款式列表',sched:'採購排程',periods:'檔期管理'};
+var NOTE_PAGES={work:'工作台',dev:'款式開發',sheets:'打樣單',overview:'總覽',list:'款式列表',sched:'採購排程',periods:'檔期管理'};
 var NT_COLORS=['#FFF0B8','#D9E6FF','#D9F0DF','#FFDCE4','#FFE2C7'];
 var NT_W=152;
 var ntEditing=null,ntDrag=null,ntSig=null,ntFocus=null,ntWired=false;
