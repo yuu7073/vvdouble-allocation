@@ -72,7 +72,30 @@ body{padding-left:84px}
   #rail .tabs{flex-direction:row;width:auto;padding:0}
   #rail .tab{width:66px;flex:none;padding:7px 0 6px}
 }
-.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px;position:relative}
+#noteLayer{position:absolute;inset:0;pointer-events:none;z-index:60}
+#noteLayer .nt{position:absolute;width:152px;min-height:84px;border-radius:7px;padding:9px 10px 20px;
+  font-size:12.5px;line-height:1.55;box-shadow:0 4px 10px rgba(51,65,92,.2);border:1px solid rgba(0,0,0,.08);
+  pointer-events:auto;cursor:grab;color:#33415C}
+#noteLayer .nt.nt-drag{cursor:grabbing;box-shadow:0 8px 20px rgba(51,65,92,.3);opacity:.95}
+#noteLayer .nt.nt-editing{cursor:text;outline:2px solid var(--blue);outline-offset:1px}
+#noteLayer .nt-t{white-space:pre-wrap;word-break:break-word;min-height:34px;outline:none}
+#noteLayer .nt-t:empty:before{content:'點一下開始打字';opacity:.42}
+#noteLayer .nt-by{position:absolute;left:10px;bottom:4px;font-size:10.5px;opacity:.55}
+#noteLayer .nt-x{position:absolute;right:3px;top:1px;border:0;background:none;font-size:12px;opacity:.4;cursor:pointer;
+  font-family:inherit;line-height:1;padding:3px 5px}
+#noteLayer .nt-x:hover{opacity:.9}
+#noteLayer .nt-pal{display:none;position:absolute;left:6px;bottom:-30px;gap:5px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:4px 7px;box-shadow:0 3px 9px rgba(51,65,92,.16);z-index:3}
+#noteLayer .nt.nt-editing .nt-pal{display:flex}
+#noteLayer .nt-sw{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.16);cursor:pointer}
+#noteLayer .nt-sw.on{box-shadow:0 0 0 2px var(--blue)}
+#noteLayer .nt-fab{position:fixed;right:16px;bottom:16px;display:flex;gap:7px;align-items:center;pointer-events:auto;z-index:61}
+#noteLayer .nt-fab button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;
+  font-size:12.5px;font-family:inherit;color:var(--slate);box-shadow:0 3px 9px rgba(51,65,92,.16);cursor:pointer}
+#noteLayer .nt-fab button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+#noteLayer .nt-fab button.main b{background:var(--orange);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:5px}
+.boardmode #noteLayer,.workmode #noteLayer{display:none}
 .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(51,65,92,.08);margin-bottom:14px}
 .card h3{margin:0 0 12px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h3 .sub{font-size:12px;color:var(--muted);font-weight:400}
@@ -1148,6 +1171,7 @@ var DEFAULT_CONFIG = {
   rate:4.8,
   gsheetId:'',
   gsheets:[],
+  notes:{},
   gsheetClient:'',
   gsheetTabs:{},
   accessories:[],
@@ -1369,6 +1393,19 @@ function normalizeConfig(v){
   if(v.password)c.password=v.password;
   if(v.rate!=null&&num(v.rate)>0)c.rate=num(v.rate);
   if(v.moqPresets)c.moqPresets=arr(v.moqPresets).map(String);
+  c.notes={};
+  if(v.notes&&typeof v.notes==='object'){
+    Object.keys(v.notes).forEach(function(pg){
+      var o=v.notes[pg];if(!o||typeof o!=='object')return;
+      var m={};
+      Object.keys(o).forEach(function(k){
+        var n=o[k];if(!n||typeof n!=='object')return;
+        m[k]={t:String(n.t==null?'':n.t).slice(0,500),c:String(n.c||''),x:num(n.x),y:num(n.y),
+              by:String(n.by||'').slice(0,40),at:num(n.at)};
+      });
+      c.notes[pg]=m;
+    });
+  }
   if(v.gsheetId!=null)c.gsheetId=String(v.gsheetId||'');
   if(v.gsheetClient!=null)c.gsheetClient=String(v.gsheetClient||'');
   if(v.gsheets)c.gsheets=arr(v.gsheets).map(function(g){return {name:String((g&&g.name)||''),id:String((g&&g.id)||'')};}).filter(function(g){return g.id;});
@@ -1459,6 +1496,7 @@ function switchTab(t,noPush){
   document.body.classList.toggle('boardmode',t==='board');
   document.body.classList.toggle('workmode',t==='work');
   document.body.classList.toggle('widemode',t==='dev'||t==='sheets');
+  ntSig=null;ntEditing=null;ntDrag=null;
   $('backBtn').hidden=tabHistory.length===0;
   refresh();
 }
@@ -1474,6 +1512,170 @@ function refresh(){
   else if(currentTab==='periods')renderPeriods();
   else if(currentTab==='sched')renderSched();
   else if(currentTab==='settings')renderSettings();
+  ntRender();
+}
+
+/* ---------- 便條紙（浮動） ---------- */
+var NOTE_PAGES={overview:'總覽',list:'款式列表',sched:'採購排程',periods:'檔期管理'};
+var NT_COLORS=['#FFF0B8','#D9E6FF','#D9F0DF','#FFDCE4','#FFE2C7'];
+var NT_W=152;
+var ntEditing=null,ntDrag=null,ntSig=null,ntFocus=null,ntWired=false;
+
+function ntPage(){return NOTE_PAGES[currentTab]?currentTab:'';}
+function ntData(p){var n=(CONFIG&&CONFIG.notes)||{};var o=n[p];return (o&&typeof o==='object')?o:{};}
+function ntHidden(p){try{return localStorage.getItem('ntHide_'+p)==='1';}catch(e){return false;}}
+function ntSetHidden(p,v){try{localStorage.setItem('ntHide_'+p,v?'1':'0');}catch(e){}}
+function ntWho(){
+  var r=(USER&&ROLES&&ROLES[USER.uid])||null;
+  if(r&&r.name)return String(r.name);
+  if(USER&&USER.email)return String(USER.email).split('@')[0];
+  return DEMO?'示範':'';
+}
+function ntDate(ts){var d=new Date(num(ts)||Date.now());return (d.getMonth()+1)+'/'+d.getDate();}
+function ntLayer(){
+  var el=$('noteLayer');
+  if(!el){
+    el=document.createElement('div');el.id='noteLayer';
+    var w=document.querySelector('main.wrap');
+    if(!w)return null;
+    w.appendChild(el);
+  }
+  return el;
+}
+function ntClampX(x,w){var max=Math.max(0,w-NT_W-4);return Math.min(Math.max(0,num(x)),max);}
+function ntClampY(y,h){var max=Math.max(0,h-40);return Math.min(Math.max(0,num(y)),max);}
+
+function ntRender(force){
+  var p=ntPage(),el=$('noteLayer');
+  if(!p||!CONFIG||!ROLE){if(el)el.hidden=true;ntSig=null;return;}
+  el=ntLayer();if(!el)return;
+  el.hidden=false;
+  if(ntEditing||ntDrag)return;
+  var data=ntData(p),hid=ntHidden(p);
+  var sig=p+'|'+(hid?1:0)+'|'+JSON.stringify(data);
+  if(!force&&sig===ntSig)return;
+  ntSig=sig;
+  var keys=Object.keys(data).sort(function(a,b){return num(data[a].at)-num(data[b].at);});
+  var lw=el.clientWidth||900,lh=el.clientHeight||600;
+  var h='';
+  if(!hid){
+    keys.forEach(function(k,i){
+      var n=data[k]||{};
+      var x=ntClampX(n.x==null?(lw-NT_W-16):n.x,lw);
+      var y=ntClampY(n.y==null?(16+i*18):n.y,lh);
+      var col=NT_COLORS.indexOf(String(n.c))>=0?String(n.c):NT_COLORS[0];
+      h+='<div class="nt" data-nt="'+esc(k)+'" style="left:'+x+'px;top:'+y+'px;background:'+col+'">'+
+         '<div class="nt-t" data-ntedit="'+esc(k)+'">'+esc(n.t||'')+'</div>'+
+         '<div class="nt-by">'+esc(n.by||'')+(n.at?' · '+ntDate(n.at):'')+'</div>'+
+         '<button class="nt-x" data-ntdel="'+esc(k)+'" title="刪除">✕</button>'+
+         '<div class="nt-pal">'+NT_COLORS.map(function(c){
+            return '<span class="nt-sw'+(c===col?' on':'')+'" data-ntcol="'+esc(k)+'" data-c="'+c+'" style="background:'+c+'"></span>';
+         }).join('')+'</div></div>';
+    });
+  }
+  h+='<div class="nt-fab">'+
+     (keys.length?'<button data-nttoggle="1">'+(hid?'顯示便條紙':'全部收起')+'</button>':'')+
+     '<button class="main" data-ntadd="1">＋ 便條紙'+(keys.length?'<b>'+keys.length+'</b>':'')+'</button></div>';
+  el.innerHTML=h;
+  if(ntFocus){
+    var t=el.querySelector('[data-ntedit="'+ntFocus+'"]');
+    ntFocus=null;
+    if(t){ntStartEdit(t);}
+  }
+  if(!ntWired){ntWire(el);ntWired=true;}
+}
+
+function ntStartEdit(t){
+  var id=t.getAttribute('data-ntedit');
+  ntEditing=id;
+  t.setAttribute('contenteditable','plaintext-only');
+  t.classList.add('on');
+  var box=t.parentNode;if(box)box.classList.add('nt-editing');
+  t.focus();
+  try{
+    var r=document.createRange();r.selectNodeContents(t);r.collapse(false);
+    var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  }catch(e){}
+}
+function ntEndEdit(t){
+  var id=t.getAttribute('data-ntedit'),p=ntPage();
+  t.removeAttribute('contenteditable');
+  t.classList.remove('on');
+  var box=t.parentNode;if(box)box.classList.remove('nt-editing');
+  ntEditing=null;
+  if(!p)return;
+  var txt=String(t.innerText||'').replace(/\s+$/,'');
+  var cur=(ntData(p)[id]||{});
+  if(String(cur.t||'')===txt){ntSig=null;ntRender();return;}
+  ntSig=null;
+  dbUpdate(ROOT+'/config/notes/'+p+'/'+id,{t:txt,by:ntWho(),at:Date.now()});
+}
+
+function ntAdd(){
+  var p=ntPage();if(!p)return;
+  if(ntHidden(p)){ntSetHidden(p,false);}
+  var el=ntLayer();if(!el)return;
+  var lw=el.clientWidth||900;
+  var n=Object.keys(ntData(p)).length;
+  var id=dbPush(ROOT+'/config/notes/'+p,{
+    t:'',c:NT_COLORS[n%NT_COLORS.length],
+    x:ntClampX(lw-NT_W-16,lw),y:16+(n%6)*22,
+    by:ntWho(),at:Date.now()});
+  ntFocus=id;ntSig=null;
+  if(DEMO)ntRender(true);
+}
+function ntDel(id){
+  var p=ntPage();if(!p)return;
+  if(!confirm('刪除這張便條紙？'))return;
+  ntSig=null;
+  dbRemove(ROOT+'/config/notes/'+p+'/'+id);
+}
+
+function ntWire(el){
+  el.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.getAttribute&&t.getAttribute('data-ntadd')){ntAdd();return;}
+    if(t.getAttribute&&t.getAttribute('data-nttoggle')){var p=ntPage();ntSetHidden(p,!ntHidden(p));ntSig=null;ntRender();return;}
+    var del=t.getAttribute&&t.getAttribute('data-ntdel');
+    if(del){ntDel(del);return;}
+    var col=t.getAttribute&&t.getAttribute('data-ntcol');
+    if(col){var pg=ntPage();if(pg){ntSig=null;dbUpdate(ROOT+'/config/notes/'+pg+'/'+col,{c:t.getAttribute('data-c')});}return;}
+    var ed=t.closest&&t.closest('[data-ntedit]');
+    if(ed&&ntEditing!==ed.getAttribute('data-ntedit')){ntStartEdit(ed);}
+  });
+  el.addEventListener('focusout',function(e){
+    var t=e.target;
+    if(t&&t.getAttribute&&t.getAttribute('data-ntedit')&&ntEditing)ntEndEdit(t);
+  });
+  el.addEventListener('pointerdown',function(e){
+    if(ntEditing)return;
+    var box=e.target.closest&&e.target.closest('.nt');
+    if(!box)return;
+    if(e.target.closest('.nt-pal')||e.target.getAttribute('data-ntdel'))return;
+    var id=box.getAttribute('data-nt');
+    var r=box.getBoundingClientRect(),lr=el.getBoundingClientRect();
+    ntDrag={id:id,box:box,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+    box.classList.add('nt-drag');
+    try{box.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  el.addEventListener('pointermove',function(e){
+    if(!ntDrag)return;
+    var lr=el.getBoundingClientRect();
+    var x=ntClampX(e.clientX-lr.left-ntDrag.dx,el.clientWidth);
+    var y=ntClampY(e.clientY-lr.top-ntDrag.dy,el.clientHeight);
+    ntDrag.x=x;ntDrag.y=y;ntDrag.moved=true;
+    ntDrag.box.style.left=x+'px';ntDrag.box.style.top=y+'px';
+  });
+  function endDrag(){
+    if(!ntDrag)return;
+    var d=ntDrag;ntDrag=null;
+    d.box.classList.remove('nt-drag');
+    var p=ntPage();
+    if(d.moved&&p){ntSig=null;dbUpdate(ROOT+'/config/notes/'+p+'/'+d.id,{x:Math.round(d.x),y:Math.round(d.y)});}
+  }
+  el.addEventListener('pointerup',endDrag);
+  el.addEventListener('pointercancel',endDrag);
+  window.addEventListener('resize',function(){ntSig=null;ntRender();});
 }
 
 /* ---------- 靜態事件（只綁一次） ---------- */
