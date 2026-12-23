@@ -57,7 +57,7 @@ header{position:sticky;top:0;z-index:50;background:var(--card);box-shadow:0 1px 
 .tab.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 #backBtn:hover{border-color:var(--blue);color:var(--blue-dark)}
 /* ---------- 左側導覽 ---------- */
-body{padding-left:84px}
+body{padding-left:84px;position:relative}
 #rail{position:fixed;left:0;top:0;bottom:0;width:84px;background:var(--card);border-right:1px solid var(--line);z-index:45;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;overflow-y:auto}
 #rail .rail-logo{width:40px;height:40px;border-radius:10px;background:var(--inkbg);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;letter-spacing:.5px;flex:none}
 #rail .tabs{flex-direction:column;flex-wrap:nowrap;gap:4px;width:100%;padding:0 8px}
@@ -73,7 +73,7 @@ body{padding-left:84px}
   #rail .tab{width:66px;flex:none;padding:7px 0 6px}
 }
 .wrap{max-width:1240px;margin:0 auto;padding:16px;position:relative}
-#noteLayer{position:absolute;inset:0;pointer-events:none;z-index:60}
+#noteLayer{position:absolute;inset:0;pointer-events:none;z-index:40}
 #noteLayer .nt{position:absolute;width:152px;min-height:84px;border-radius:7px;padding:9px 10px 20px;
   font-size:12.5px;line-height:1.55;box-shadow:0 4px 10px rgba(51,65,92,.2);border:1px solid rgba(0,0,0,.08);
   pointer-events:auto;cursor:grab;color:#33415C}
@@ -1534,15 +1534,18 @@ function ntWho(){
 function ntDate(ts){var d=new Date(num(ts)||Date.now());return (d.getMonth()+1)+'/'+d.getDate();}
 function ntLayer(){
   var el=$('noteLayer');
-  if(!el){
-    el=document.createElement('div');el.id='noteLayer';
-    var w=document.querySelector('main.wrap');
-    if(!w)return null;
-    w.appendChild(el);
-  }
+  if(!el){el=document.createElement('div');el.id='noteLayer';}
+  if(el.parentNode!==document.body)document.body.appendChild(el);
   return el;
 }
-function ntClampX(x,w){var max=Math.max(0,w-NT_W-4);return Math.min(Math.max(0,num(x)),max);}
+function ntRailW(){
+  var r=$('rail');
+  if(!r)return 0;
+  var cs=getComputedStyle(r);
+  if(cs.display==='none'||cs.position!=='fixed')return 0;
+  return Math.round(r.getBoundingClientRect().width)+6;
+}
+function ntClampX(x,w){var lo=ntRailW(),max=Math.max(lo,w-NT_W-6);return Math.min(Math.max(lo,num(x)),max);}
 function ntClampY(y,h){var max=Math.max(0,h-40);return Math.min(Math.max(0,num(y)),max);}
 
 function ntRender(force){
