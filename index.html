@@ -1546,7 +1546,8 @@ function ntRailW(){
   return Math.round(r.getBoundingClientRect().width)+6;
 }
 function ntClampX(x,w){var lo=ntRailW(),max=Math.max(lo,w-NT_W-6);return Math.min(Math.max(lo,num(x)),max);}
-function ntClampY(y,h){var max=Math.max(0,h-40);return Math.min(Math.max(0,num(y)),max);}
+function ntTopMin(){var hd=document.querySelector('header');if(!hd)return 0;var cs=getComputedStyle(hd);if(cs.display==='none')return 0;return Math.round(hd.getBoundingClientRect().height)+8;}
+function ntClampY(y,h){var lo=ntTopMin(),max=Math.max(lo,h-40);return Math.min(Math.max(lo,num(y)),max);}
 
 function ntRender(force){
   var p=ntPage(),el=$('noteLayer');
@@ -1565,7 +1566,7 @@ function ntRender(force){
     keys.forEach(function(k,i){
       var n=data[k]||{};
       var x=ntClampX(n.x==null?(lw-NT_W-16):n.x,lw);
-      var y=ntClampY(n.y==null?(16+i*18):n.y,lh);
+      var y=ntClampY(n.y==null?(ntTopMin()+8+i*18):n.y,lh);
       var col=NT_COLORS.indexOf(String(n.c))>=0?String(n.c):NT_COLORS[0];
       h+='<div class="nt" data-nt="'+esc(k)+'" style="left:'+x+'px;top:'+y+'px;background:'+col+'">'+
          '<div class="nt-t" data-ntedit="'+esc(k)+'">'+esc(n.t||'')+'</div>'+
@@ -1622,7 +1623,7 @@ function ntAdd(){
   var n=Object.keys(ntData(p)).length;
   var id=dbPush(ROOT+'/config/notes/'+p,{
     t:'',c:NT_COLORS[n%NT_COLORS.length],
-    x:ntClampX(lw-NT_W-16,lw),y:16+(n%6)*22,
+    x:ntClampX(lw-NT_W-16,lw),y:ntTopMin()+8+(n%6)*22,
     by:ntWho(),at:Date.now()});
   ntFocus=id;ntSig=null;
   if(DEMO)ntRender(true);
